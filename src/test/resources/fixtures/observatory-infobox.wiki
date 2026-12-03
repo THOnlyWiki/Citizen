@@ -1,0 +1,22 @@
+{| class="infobox wikitable" style="float:right;width:300px;margin:0 0 20px 24px"
+|+ 镜湖轨道观测站
+|-
+! colspan="2" | {{{名称|镜湖轨道观测站}}}
+|-
+| colspan="2" | [[文件:Citizen-Observatory.png|280px|观测站与湖畔地形示意图]]
+|-
+! 英文名
+| Mirror Lake Orbital Observatory
+|-
+! 所属计划
+| [[镜湖深空观测计划]]
+|-
+! 站点代号
+| <code>ML-OBS-2026-ALPHA</code>
+|-
+! 首次观测
+| 2026 年 11 月（示例设定）
+|-
+! 主要设备
+| 1.8 米光学望远镜、宽带接收阵列、光谱分析室
+|}

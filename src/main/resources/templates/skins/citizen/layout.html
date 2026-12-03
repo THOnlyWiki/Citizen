@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(pageTitle, content)"
+      class="client-js citizen-header-position-left citizen-header-position-mobile-bottom skin-theme-clientpref-os citizen-feature-custom-font-size-clientpref-standard citizen-feature-custom-width-clientpref-standard citizen-feature-performance-mode-clientpref-0">
+<head th:replace="~{fragments/head :: head(${pageTitle} + ' - ' + (${siteName} ?: 'WikiKernel'))}"></head>
+<body class="mediawiki skin-citizen citizen-page-aside-enabled"
+      th:classappend="${printableView == true ? 'wiki-printable' : ''}"
+      th:attr="data-version-page=${isSpecialPage == true and pageTitle == #messages.msg('special.version')},data-version-about=#{citizen.version.about}">
+<link rel="stylesheet" th:href="@{/skins/citizen/citizen.css(v=${assetVersion})}">
+<a class="citizen-jump-link mw-jump-link" href="#bodyContent" th:text="#{citizen.skip}"></a>
+<header class="mw-header citizen-header" th:unless="${printableView}">
+    <div class="citizen-header__logo"><a class="mw-logo citizen-icon-button" th:href="@{/}" th:title="#{common.home}">
+        <img class="mw-logo-icon" th:if="${!#strings.isEmpty(skin.logoUrl)}" th:src="${skin.logoUrl}" width="32" height="32" th:alt="${siteName}">
+        <span class="citizen-ui-icon mw-ui-icon-wikimedia-home" th:if="${#strings.isEmpty(skin.logoUrl)}"></span>
+    </a></div>
+    <div class="citizen-search citizen-header__item citizen-dropdown">
+        <details class="citizen-dropdown-details" id="citizen-search-details"><summary class="citizen-dropdown-summary citizen-icon-button" th:title="#{citizen.search}" aria-controls="citizen-search__card">
+            <span class="citizen-ui-icon mw-ui-icon-wikimedia-search"></span><span th:text="#{citizen.search}"></span>
+        </summary></details>
+        <div class="citizen-search-box citizen-search__card citizen-menu__card" id="citizen-search__card" role="search">
+            <div class="citizen-menu__card-content"><form class="citizen-search__form" th:action="@{/wiki/特殊:搜索}" method="get">
+                <label class="citizen-search__formIcon" for="searchInput"><span class="citizen-ui-icon mw-ui-icon-wikimedia-search"></span><span class="sr-only" th:text="#{common.search}"></span></label>
+                <input id="searchInput" type="search" name="q" autocomplete="off" th:placeholder="#{common.searchPlaceholder(${siteName})}" th:aria-label="#{common.search}">
+                <button type="submit" class="citizen-icon-button" th:title="#{common.search}"><span class="citizen-ui-icon mw-ui-icon-wikimedia-arrowNext"></span></button>
+            </form></div>
+        </div>
+    </div>
+    <div class="citizen-drawer citizen-header__item citizen-dropdown">
+        <details class="citizen-dropdown-details"><summary class="citizen-dropdown-summary citizen-icon-button" th:title="#{citizen.menu}" aria-controls="citizen-drawer__card">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 4h18M1 10h18M1 16h18" fill="none" stroke="currentColor" stroke-width="2"/></svg><span th:text="#{citizen.menu}"></span>
+        </summary></details>
+        <div class="citizen-drawer__card citizen-menu__card" id="citizen-drawer__card">
+            <div class="citizen-drawer__header"><a th:href="@{/}" class="citizen-site-title" th:text="${siteName}"></a></div>
+            <div class="citizen-menu__card-content citizen-main-menu">
+                <nav class="citizen-menu" th:each="section : ${sidebar}">
+                    <div class="citizen-menu__heading" th:if="${!#strings.isEmpty(section.title)}" th:text="${section.title}"></div>
+                    <div class="citizen-menu__content"><ul class="citizen-menu__content-list">
+                        <li class="mw-list-item" th:each="item : ${section.items}"><a th:href="${item.href}" th:target="${item.external} ? '_blank' : null" th:rel="${item.external} ? 'noopener noreferrer' : null"><span th:text="${item.label}"></span></a></li>
+                    </ul></div>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <div class="citizen-header__inner">
+        <a class="citizen-rail-wordmark" th:href="@{/}" th:text="${siteName}" tabindex="-1" aria-hidden="true"></a>
+        <div class="citizen-header__start" id="personal-extra" th:if="${pluginPersonalTools != null and !#lists.isEmpty(pluginPersonalTools)}">
+            <ul><th:block th:each="tool : ${pluginPersonalTools}" th:utext="${tool}"></th:block></ul>
+        </div>
+        <div class="citizen-header__end">
+            <div class="citizen-preferences-dropdown citizen-header__item citizen-dropdown">
+                <details class="citizen-dropdown-details" id="citizen-preferences-details"><summary class="citizen-dropdown-summary citizen-icon-button" th:title="#{citizen.appearance}" aria-controls="citizen-preferences-dropdown__card">
+                    <span class="citizen-ui-icon mw-ui-icon-wikimedia-configure"></span><span th:text="#{citizen.appearance}"></span>
+                </summary></details>
+                <div class="citizen-menu__card" id="citizen-preferences-dropdown__card"><div class="citizen-menu__card-content">
+                    <div class="citizen-preferences" id="citizen-preferences-content">
+                        <section class="citizen-preferences-section"><div class="citizen-preferences-section__heading" th:text="#{citizen.appearance}"></div>
+                            <fieldset class="citizen-preferences-group"><legend th:text="#{citizen.color}"></legend><div class="citizen-segmented">
+                                <label><input type="radio" name="citizen-theme" value="os" checked><span th:text="#{citizen.auto}"></span></label>
+                                <label><input type="radio" name="citizen-theme" value="day"><span th:text="#{citizen.light}"></span></label>
+                                <label><input type="radio" name="citizen-theme" value="night"><span th:text="#{citizen.dark}"></span></label>
+                            </div></fieldset>
+                            <fieldset class="citizen-preferences-group"><legend th:text="#{citizen.text}"></legend><div class="citizen-segmented">
+                                <label><input type="radio" name="citizen-font" value="small"><span th:text="#{citizen.small}"></span></label>
+                                <label><input type="radio" name="citizen-font" value="standard" checked><span th:text="#{citizen.standard}"></span></label>
+                                <label><input type="radio" name="citizen-font" value="large"><span th:text="#{citizen.large}"></span></label>
+                                <label><input type="radio" name="citizen-font" value="xlarge"><span th:text="#{citizen.xlarge}"></span></label>
+                            </div></fieldset>
+                            <fieldset class="citizen-preferences-group"><legend th:text="#{citizen.width}"></legend><div class="citizen-segmented">
+                                <label><input type="radio" name="citizen-width" value="standard" checked><span th:text="#{citizen.standard}"></span></label>
+                                <label><input type="radio" name="citizen-width" value="wide"><span th:text="#{citizen.wide}"></span></label>
+                                <label><input type="radio" name="citizen-width" value="full"><span th:text="#{citizen.full}"></span></label>
+                            </div></fieldset>
+                            <label class="citizen-performance"><input type="checkbox" id="citizen-performance"><span th:text="#{citizen.performance}"></span></label>
+                        </section>
+                    </div>
+                </div></div>
+            </div>
+            <div class="citizen-userMenu citizen-header__item citizen-dropdown">
+                <details class="citizen-dropdown-details"><summary class="citizen-dropdown-summary citizen-icon-button" th:title="#{citizen.personal}" aria-controls="citizen-userMenu__card">
+                    <img th:if="${currentUser != null}" th:src="${currentUserAvatarUrl ?: defaultAvatarUrl ?: '/img/avatar-default.svg'}" width="24" height="24" alt="">
+                    <span th:if="${currentUser == null}" class="citizen-ui-icon mw-ui-icon-wikimedia-userAvatar"></span><span th:text="#{citizen.personal}"></span>
+                </summary></details>
+                <div class="citizen-menu__card" id="citizen-userMenu__card"><div class="citizen-menu__card-content">
+                    <div class="citizen-userInfo"><div class="citizen-userInfo-title" th:text="${currentUser != null ? currentUser.username : #messages.msg('citizen.anonymous')}"></div></div>
+                    <nav class="citizen-menu"><div class="citizen-menu__heading" th:text="#{citizen.personal}"></div><div class="citizen-menu__content">
+                        <th:block th:replace="~{skins/citizen/personal-tools :: personal}"></th:block>
+                    </div></nav>
+                    <nav class="citizen-menu" th:if="${languageLinks != null and !#lists.isEmpty(languageLinks)}"><div class="citizen-menu__heading" th:text="#{site.language}"></div><ul class="citizen-menu__content-list"><li class="mw-list-item" th:each="language : ${languageLinks}"><a th:href="${language.url}" th:text="${language.languageName != null and !language.languageName.isEmpty() ? language.languageName : language.prefix}"></a></li></ul></nav>
+                </div></div>
+            </div>
+        </div>
+    </div>
+</header>
+<div class="citizen-page-container">
+    <div class="citizen-sitenotice-container" th:if="${pageBeforeTitleHtml != null or (systemInterface != null and systemInterface.noticeHtml != null)}"><div id="page-banner">
+        <th:block th:replace="~{fragments/system-interface :: notice}"></th:block><th:block th:each="fragment : ${pageBeforeTitleHtml}" th:utext="${fragment}"></th:block>
+    </div></div>
+    <main id="content" class="mw-body">
+        <header class="mw-body-header citizen-page-header" id="citizen-page-header"><div class="citizen-page-header-inner">
+            <div class="citizen-page-heading"><div class="firstHeading-container"><h1 id="firstHeading" class="firstHeading mw-first-heading" th:unless="${hideTitle == true}" th:text="${pageTitle}"></h1></div>
+                <th:block th:replace="~{fragments/system-interface :: tagline}"></th:block>
+                <div th:replace="~{fragments/subpages :: subpages(${subpageBreadcrumb})}"></div>
+            </div>
+            <div class="citizen-page-actions" th:unless="${printableView}">
+                <div class="citizen-page-actions__tabs" th:if="${wikiTitle != null and isSpecialPage != true}">
+                    <nav class="citizen-menu" id="p-views"><ul class="citizen-menu__content-list">
+                        <li th:classappend="${activeTab == null or activeTab == 'view'} ? 'selected'"><a th:href="${pageUrl}" th:text="#{common.view}"></a></li>
+                        <li th:if="${canVisualEdit}" th:classappend="${veMode} ? 'selected'"><a th:href="${pageUrl + '?veaction=edit'}" th:text="#{common.edit}"></a></li>
+                        <li th:unless="${pluginManagesEditing == true}" th:classappend="${activeTab == 'edit' and !veMode} ? 'selected'"><a th:href="${pageUrl + '?action=edit'}" th:text="${canVisualEdit} ? #{common.editSource} : (${canEditPage} ? #{common.edit} : #{common.viewSource})"></a></li>
+                        <li th:classappend="${activeTab == 'history'} ? 'selected'"><a th:href="${pageUrl + '?action=history'}" th:text="#{common.history}"></a></li>
+                    </ul></nav>
+                </div>
+                <div class="citizen-page-actions-more citizen-dropdown" id="citizen-page-more-dropdown"><details class="citizen-dropdown-details"><summary class="citizen-dropdown-summary citizen-icon-button" th:title="#{citizen.more}" aria-controls="citizen-page-actions-more__card"><span class="citizen-ui-icon mw-ui-icon-wikimedia-ellipsis"></span><span th:text="#{citizen.more}"></span></summary></details>
+                    <div class="citizen-menu__card" id="citizen-page-actions-more__card"><div class="citizen-menu__card-content"><nav class="citizen-menu"><div class="citizen-menu__heading" th:text="#{citizen.more}"></div><ul class="citizen-menu__content-list">
+                        <li class="mw-list-item" th:if="${talkPageUrl != null}"><a th:href="${talkPageUrl}" th:text="#{common.talk}"></a></li>
+                        <li class="mw-list-item" th:if="${isTalkPage == true and subjectPageUrl != null}"><a th:href="${subjectPageUrl}" th:text="#{common.page}"></a></li>
+                        <li class="mw-list-item" th:if="${canMove}"><a th:href="@{/wiki/特殊:移动页面(page=${wikiTitle})}" th:text="#{common.move}"></a></li>
+                        <li class="mw-list-item" th:if="${canDelete}"><a th:href="@{/wiki/特殊:删除页面(page=${wikiTitle})}" th:text="#{delete.submit}"></a></li>
+                        <li class="mw-list-item" th:if="${canProtect}"><a th:href="@{/wiki/特殊:保护页面(page=${wikiTitle})}" th:text="${page != null and page.protectedPage == true} ? #{common.unprotect} : #{common.protect}"></a></li>
+                        <li class="mw-list-item" th:if="${wikiTitle != null and watched != null}">
+                            <a th:if="${currentUser != null}" href="#" id="watch-toggle" th:data-title="${wikiTitle}" th:data-watched="${watched}" th:text="${watched} ? #{watch.unwatch} : #{watch.watch}"></a>
+                            <a th:if="${currentUser == null}" th:href="${wikiUrl.loginTo(loginReturnTo)}" th:text="#{watch.watch}"></a>
+                        </li>
+                        <li class="mw-list-item"><a href="#" id="citizen-print" th:text="#{tools.printable}"></a></li>
+                        <li class="mw-list-item" th:if="${pageUrl != null}"><a th:href="${pageUrl + '?action=info'}" th:text="#{tools.pageInfo}"></a></li>
+                    </ul></nav></div></div>
+                </div>
+            </div>
+        </div></header>
+        <div class="citizen-body-container">
+            <div id="bodyContent" class="citizen-body wiki-content" th:insert="${content}"></div>
+            <aside class="citizen-page-aside" th:unless="${printableView}"><div class="citizen-page-aside__sticky">
+                <nav id="citizen-toc" class="citizen-toc citizen-dropdown citizen-page-aside__panel citizen-page-aside__panel--toc" th:aria-label="#{citizen.contents}">
+                    <div class="citizen-page-aside__heading" th:text="#{citizen.contents}"></div>
+                    <details class="citizen-dropdown-details"><summary class="citizen-dropdown-summary citizen-icon-button" th:title="#{citizen.contents}" aria-controls="mw-panel-toc"><span class="citizen-ui-icon mw-ui-icon-wikimedia-listBullet"></span><span th:text="#{citizen.contents}"></span></summary></details>
+                    <div class="citizen-page-aside__body citizen-toc-card citizen-menu__card" id="mw-panel-toc"><div class="citizen-menu__card-content">
+                        <a href="#firstHeading" class="citizen-toc-top citizen-toc-link citizen-page-aside__link" th:text="#{citizen.top}"></a>
+                        <div class="citizen-toc-contents"><ul class="citizen-toc-list" id="citizen-toc-list"></ul></div>
+                    </div></div>
+                </nav>
+                <nav class="citizen-page-aside__panel" th:if="${pageCategories != null and !#lists.isEmpty(pageCategories)}"><div class="citizen-page-aside__heading" th:text="#{view.categories}"></div><ul><li th:each="category : ${pageCategories}"><a th:href="${category.url}" th:text="${category.label}"></a></li></ul></nav>
+            </div></aside>
+        </div>
+    </main>
+    <footer class="mw-footer citizen-footer" th:unless="${printableView}"><div class="citizen-footer__container">
+        <div class="citizen-footer__content"><a class="citizen-footer__sitetitle" th:href="@{/}"><img th:if="${!#strings.isEmpty(skin.logoUrl)}" th:src="${skin.logoUrl}" width="48" height="48" alt=""><span class="mw-logo-wordmark" th:text="${siteName}"></span></a></div>
+        <div class="citizen-footer__bottom"><th:block th:replace="~{fragments/footer :: footer}"></th:block></div>
+    </div></footer>
+</div>
+</body></html>

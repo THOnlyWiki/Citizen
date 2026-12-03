@@ -1,0 +1,19 @@
+plugins { id 'java' }
+
+description = 'Citizen skin for WikiKernel, adapted from the OtomadWiki Citizen interface'
+dependencies {
+    compileOnly project(':common')
+    compileOnly platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    compileOnly 'org.springframework:spring-context'
+    testImplementation project(':common')
+    testImplementation platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    testImplementation 'org.springframework:spring-context'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+processResources {
+    filesMatching('META-INF/wiki-plugin.properties') {
+        expand(pluginName: project.pluginName, pluginVersion: project.pluginVersion, pluginDescription: project.pluginDescription)
+    }
+    from('licenses') { into 'META-INF/licenses/citizen' }
+}
